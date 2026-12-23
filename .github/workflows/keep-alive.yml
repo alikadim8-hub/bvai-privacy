@@ -1,0 +1,24 @@
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Read Supabase
+        env:
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          test -n "$SUPABASE_KEY"
+          response=$(curl --fail --silent --show-error --max-time 30 \
+            'https://turkelexybtjamxmdjet.supabase.co/rest/v1/keep_alive?select=id&id=eq.1' \
+            -H "apikey: $SUPABASE_KEY")
+          echo "$response" | jq -e 'any(.[]; .id == 1)' > /dev/null
+          echo "Supabase database read successful."
